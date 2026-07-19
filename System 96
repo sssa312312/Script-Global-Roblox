@@ -1,0 +1,305 @@
+-- Удаляем старое окно, если оно уже было запущено ранее
+local oldGui = game:GetService("Players").LocalPlayer:WaitForChild("PlayerGui"):FindFirstChild("MyRobloxGui")
+if oldGui then oldGui:Destroy() end
+
+local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
+local camera = workspace.CurrentCamera
+local mouse = game:GetService("Players").LocalPlayer:GetMouse()
+
+-- Создаем основу интерфейса в PlayerGui игрока
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "MyRobloxGui"
+ScreenGui.ResetOnSpawn = false
+ScreenGui.Parent = game:GetService("Players").LocalPlayer:WaitForChild("PlayerGui")
+
+-- Свойства анимаций
+local tweenInfo = TweenInfo.new(0.4, Enum.EasingStyle.Quart, Enum.EasingDirection.Out)
+local quickTweenInfo = TweenInfo.new(0.2, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+
+-- КНОПКА ДЛЯ РАЗВЕРТЫВАНИЯ GUI
+local ToggleButton = Instance.new("TextButton")
+ToggleButton.Name = "ToggleButton"
+ToggleButton.Size = UDim2.new(0, 50, 0, 50)
+ToggleButton.Position = UDim2.new(0, 20, 0, 20)
+ToggleButton.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+ToggleButton.BorderSizePixel = 0
+ToggleButton.Text = "SYS"
+ToggleButton.TextColor3 = Color3.fromRGB(0, 180, 255)
+ToggleButton.TextSize = 14
+ToggleButton.Font = Enum.Font.SourceSansBold
+ToggleButton.Visible = false
+ToggleButton.Active = true
+ToggleButton.Parent = ScreenGui
+
+local ToggleCorner = Instance.new("UICorner")
+ToggleCorner.CornerRadius = UDim.new(0, 12)
+ToggleCorner.Parent = ToggleButton
+
+-- ГЛАВНОЕ ОКНО МЕНЮ SYSTEM96 (Высота уменьшена до 160)
+local MainFrame = Instance.new("Frame")
+MainFrame.Name = "MainFrame"
+MainFrame.Size = UDim2.new(0, 350, 0, 160)
+MainFrame.Position = UDim2.new(0.5, -175, 0.5, -80)
+MainFrame.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
+MainFrame.BorderSizePixel = 0
+MainFrame.Active = true
+MainFrame.Selectable = true
+MainFrame.ClipsDescendants = true
+MainFrame.Parent = ScreenGui
+
+local UICorner = Instance.new("UICorner")
+UICorner.CornerRadius = UDim.new(0, 10)
+UICorner.Parent = MainFrame
+
+-- Заголовок меню
+local Title = Instance.new("TextLabel")
+Title.Name = "Title"
+Title.Size = UDim2.new(1, -90, 0, 45)
+Title.Position = UDim2.new(0, 15, 0, 0)
+Title.BackgroundTransparency = 1
+Title.Text = "System96 1.0"
+Title.TextColor3 = Color3.fromRGB(255, 255, 255)
+Title.TextSize = 20
+Title.TextXAlignment = Enum.TextXAlignment.Left
+Title.Font = Enum.Font.SourceSansBold
+Title.Parent = MainFrame
+
+-- Кнопка СВОРАЧИВАНИЯ
+local MinimizeBtn = Instance.new("TextButton")
+MinimizeBtn.Name = "MinimizeBtn"
+MinimizeBtn.Size = UDim2.new(0, 35, 0, 35)
+MinimizeBtn.Position = UDim2.new(1, -85, 0, 5)
+MinimizeBtn.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+MinimizeBtn.Text = "-"
+MinimizeBtn.TextColor3 = Color3.fromRGB(255, 200, 50)
+MinimizeBtn.TextSize = 18
+MinimizeBtn.Font = Enum.Font.SourceSansBold
+MinimizeBtn.Parent = MainFrame
+
+local MinCorner = Instance.new("UICorner")
+MinCorner.CornerRadius = UDim.new(0, 8)
+MinCorner.Parent = MinimizeBtn
+
+-- Кнопка ЗАКРЫТИЯ
+local CloseBtn = Instance.new("TextButton")
+CloseBtn.Name = "CloseBtn"
+CloseBtn.Size = UDim2.new(0, 35, 0, 35)
+CloseBtn.Position = UDim2.new(1, -45, 0, 5)
+CloseBtn.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+CloseBtn.Text = "X"
+CloseBtn.TextColor3 = Color3.fromRGB(255, 70, 70)
+CloseBtn.TextSize = 16
+CloseBtn.Font = Enum.Font.SourceSansBold
+CloseBtn.Parent = MainFrame
+
+local CloseCorner = Instance.new("UICorner")
+CloseCorner.CornerRadius = UDim.new(0, 8)
+CloseCorner.Parent = CloseBtn
+
+CloseBtn.MouseButton1Click:Connect(function()
+	ScreenGui:Destroy()
+end)
+
+-- Анимация наведения на кнопки
+local function addHover(button, hoverColor, defaultColor)
+	button.MouseEnter:Connect(function()
+		TweenService:Create(button, quickTweenInfo, {BackgroundColor3 = hoverColor}):Play()
+	end)
+	button.MouseLeave:Connect(function()
+		TweenService:Create(button, quickTweenInfo, {BackgroundColor3 = defaultColor}):Play()
+	end)
+end
+addHover(MinimizeBtn, Color3.fromRGB(45, 40, 25), Color3.fromRGB(30, 30, 30))
+addHover(CloseBtn, Color3.fromRGB(50, 25, 25), Color3.fromRGB(30, 30, 30))
+addHover(ToggleButton, Color3.fromRGB(30, 30, 30), Color3.fromRGB(20, 20, 20))
+-- СЛАЙДЕР ДЛЯ FOV
+local SliderLabel = Instance.new("TextLabel")
+SliderLabel.Name = "SliderLabel"
+SliderLabel.Size = UDim2.new(1, -40, 0, 25)
+SliderLabel.Position = UDim2.new(0, 20, 0, 55) -- Позиция скорректирована под новую высоту
+SliderLabel.BackgroundTransparency = 1
+SliderLabel.TextColor3 = Color3.fromRGB(200, 200, 200)
+SliderLabel.TextSize = 16
+SliderLabel.Font = Enum.Font.SourceSansBold
+SliderLabel.TextXAlignment = Enum.TextXAlignment.Left
+SliderLabel.Parent = MainFrame
+
+local SliderTrack = Instance.new("Frame")
+SliderTrack.Name = "SliderTrack"
+SliderTrack.Size = UDim2.new(1, -40, 0, 8)
+SliderTrack.Position = UDim2.new(0, 20, 0, 90)
+SliderTrack.BackgroundColor3 = Color3.fromRGB(45, 45, 45)
+SliderTrack.BorderSizePixel = 0
+SliderTrack.Parent = MainFrame
+
+local TrackCorner = Instance.new("UICorner")
+TrackCorner.CornerRadius = UDim.new(0, 4)
+TrackCorner.Parent = SliderTrack
+
+local SliderFill = Instance.new("Frame")
+SliderFill.Name = "SliderFill"
+SliderFill.BackgroundColor3 = Color3.fromRGB(0, 180, 255)
+SliderFill.BorderSizePixel = 0
+SliderFill.Parent = SliderTrack
+
+local SliderButton = Instance.new("TextButton")
+SliderButton.Name = "SliderButton"
+SliderButton.Size = UDim2.new(0, 16, 0, 16)
+SliderButton.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+SliderButton.Text = ""
+SliderButton.Parent = SliderTrack
+
+local ButtonCorner = Instance.new("UICorner")
+ButtonCorner.CornerRadius = UDim.new(1, 0)
+ButtonCorner.Parent = SliderButton
+
+local minFOV = 30
+local maxFOV = 120
+local currentFOV = math.clamp(camera.FieldOfView, minFOV, maxFOV)
+local startPercentage = (currentFOV - minFOV) / (maxFOV - minFOV)
+
+SliderLabel.Text = "Fov: " .. tostring(math.round(currentFOV))
+SliderFill.Size = UDim2.new(startPercentage, 0, 1, 0)
+SliderButton.Position = UDim2.new(startPercentage, -8, 0.5, -8)
+
+-- КНОПКА «УДАЛИТЬ СПЕЦЭФФЕКТЫ»
+local EffectsBtn = Instance.new("TextButton")
+EffectsBtn.Name = "EffectsBtn"
+EffectsBtn.Size = UDim2.new(1, -40, 0, 35) -- Высота немного уменьшена для компактности
+EffectsBtn.Position = UDim2.new(0, 20, 0, 115)
+EffectsBtn.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+EffectsBtn.BorderSizePixel = 0
+EffectsBtn.Text = "Удалить спецэффекты"
+EffectsBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+EffectsBtn.TextSize = 16
+EffectsBtn.Font = Enum.Font.SourceSansBold
+EffectsBtn.Parent = MainFrame
+
+local EffectsCorner = Instance.new("UICorner")
+EffectsCorner.CornerRadius = UDim.new(0, 8)
+EffectsCorner.Parent = EffectsBtn
+
+addHover(EffectsBtn, Color3.fromRGB(40, 40, 40), Color3.fromRGB(30, 30, 30))
+
+EffectsBtn.MouseButton1Click:Connect(function()
+	local targets = {workspace, game:GetService("Lighting"), game:GetService("Terrain")}
+	local effectClasses = {
+		"ParticleEmitter", "Smoke", "Fire", "Sparkles", "Explosion",
+		"BlurEffect", "SunRaysEffect", "ColorCorrectionEffect", 
+		"BloomEffect", "DepthOfFieldEffect"
+	}
+	for _, folder in ipairs(targets) do
+		for _, v in ipairs(folder:GetDescendants()) do
+			for _, className in ipairs(effectClasses) do
+				if v:IsA(className) then v:Destroy() end
+			end
+		end
+	end
+	EffectsBtn.Text = "Эффекты удалены!"
+	EffectsBtn.TextColor3 = Color3.fromRGB(0, 255, 120)
+	task.wait(1.5)
+	EffectsBtn.Text = "Удалить спецэффекты"
+	EffectsBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+end)
+-- ЛОГИКА СВЕРТЫВАНИЯ
+local isMenuOpen = true
+local lastMenuPosition = MainFrame.Position
+
+local function hideMenu()
+	if not isMenuOpen then return end
+	isMenuOpen = false
+	lastMenuPosition = MainFrame.Position
+	
+	local hideTween = TweenService:Create(MainFrame, tweenInfo, {
+		Size = UDim2.new(0, 0, 0, 0),
+		Position = UDim2.new(lastMenuPosition.X.Scale, lastMenuPosition.X.Offset + 175, lastMenuPosition.Y.Scale, lastMenuPosition.Y.Offset + 80)
+	})
+	hideTween:Play()
+	
+	hideTween.Completed:Connect(function()
+		if not isMenuOpen then
+			MainFrame.Visible = false
+			ToggleButton.Visible = true
+			ToggleButton.Size = UDim2.new(0, 0, 0, 0)
+			TweenService:Create(ToggleButton, tweenInfo, {Size = UDim2.new(0, 50, 0, 50)}):Play()
+		end
+	end)
+end
+
+local function showMenu()
+	if isMenuOpen then return end
+	isMenuOpen = true
+	
+	local btnTween = TweenService:Create(ToggleButton, tweenInfo, {Size = UDim2.new(0, 0, 0, 0)})
+	btnTween:Play()
+	
+	btnTween.Completed:Connect(function()
+		if isMenuOpen then
+			ToggleButton.Visible = false
+			MainFrame.Visible = true
+			TweenService:Create(MainFrame, tweenInfo, {
+				Size = UDim2.new(0, 350, 0, 160),
+				Position = lastMenuPosition
+			}):Play()
+		end
+	end)
+end
+
+MinimizeBtn.MouseButton1Click:Connect(hideMenu)
+ToggleButton.MouseButton1Click:Connect(showMenu)
+
+-- ЛОГИКА ДЛЯ СЛАЙДЕРА FOV
+local isSliding = false
+
+SliderButton.MouseButton1Down:Connect(function() isSliding = true end)
+
+UserInputService.InputEnded:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+		isSliding = false
+	end
+end)
+
+UserInputService.InputChanged:Connect(function(input)
+	if isSliding and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
+		local percentage = math.clamp((mouse.X - SliderTrack.AbsolutePosition.X) / SliderTrack.AbsoluteSize.X, 0, 1)
+		local targetFOV = math.round(minFOV + (percentage * (maxFOV - minFOV)))
+		
+		SliderFill.Size = UDim2.new(percentage, 0, 1, 0)
+		SliderButton.Position = UDim2.new(percentage, -8, 0.5, -8)
+		SliderLabel.Text = "Fov: " .. tostring(targetFOV)
+		
+		camera.FieldOfView = targetFOV
+	end
+end)
+
+-- ЛОГИКА ПЛАВНОГО ПЕРЕТАСКИВАНИЯ (DRAG)
+local dragging, dragInput, dragStart, startPos
+
+local function updateDrag(input)
+	local delta = input.Position - dragStart
+	local targetPos = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
+	TweenService:Create(MainFrame, quickTweenInfo, {Position = targetPos}):Play()
+end
+
+MainFrame.InputBegan:Connect(function(input)
+	if (input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch) and not isSliding then
+		dragging = true
+		dragStart = input.Position
+		startPos = MainFrame.Position
+		
+		input.Changed:Connect(function()
+			if input.UserInputState == Enum.UserInputState.End then dragging = false end
+		end)
+	end
+end)
+
+MainFrame.InputChanged:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
+		dragInput = input
+	end
+end)
+
+UserInputService.InputChanged:Connect(function(input)
+	if input == dragInput and dragging then updateDrag(input) end
+end)

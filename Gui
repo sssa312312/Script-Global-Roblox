@@ -1,0 +1,56 @@
+-- Создаем основу интерфейса в защищенном хранилище игры
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "MyCustomRobloxGUI"
+-- Используем CoreGui, чтобы интерфейс работал стабильно и не удалялся при респавне
+ScreenGui.Parent = game:GetService("CoreGui")
+
+-- Создаем главное черное окно
+local MainFrame = Instance.new("Frame")
+MainFrame.Name = "MainFrame"
+MainFrame.Size = UIDim2.new(0, 350, 0, 250) -- Размер окна (ширина 350, высота 250)
+MainFrame.Position = UIDim2.new(0.5, -175, 0.5, -125) -- Идеально по центру экрана
+MainFrame.BackgroundColor3 = Color3.fromRGB(20, 20, 20) -- Глубокий черный/темно-серый цвет
+MainFrame.BorderSizePixel = 0 -- Убираем стандартную некрасивую обводку
+MainFrame.Active = true
+MainFrame.Draggable = true -- Окно можно перетаскивать мышкой по экрану!
+MainFrame.Parent = ScreenGui
+
+-- Скругляем углы у окна (для современного вида)
+local UICorner = Instance.new("UICorner")
+UICorner.CornerRadius = UDim.new(0, 8) -- Радиус скругления 8 пикселей
+UICorner.Parent = MainFrame
+
+-- Добавляем заголовок сверху панели
+local TitleLabel = Instance.new("TextLabel")
+TitleLabel.Name = "TitleLabel"
+TitleLabel.Size = UIDim2.new(1, 0, 0, 40) -- Высота шапки 40 пикселей
+TitleLabel.BackgroundTransparency = 1 -- Прозрачный фон текста
+TitleLabel.Text = "MY ROBLOX SCRIPT" -- Ваш текст заголовка
+TitleLabel.TextColor3 = Color3.fromRGB(255, 255, 255) -- Белый цвет текста
+TitleLabel.TextSize = 18 -- Размер шрифта
+TitleLabel.Font = Enum.Font.SourceSansBold -- Жирный шрифт
+TitleLabel.Parent = MainFrame
+
+-- Добавляем кнопку закрытия окна (Крестик)
+local CloseButton = Instance.new("TextButton")
+CloseButton.Name = "CloseButton"
+CloseButton.Size = UIDim2.new(0, 30, 0, 30)
+CloseButton.Position = UIDim2.new(1, -35, 0, 5)
+CloseButton.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+CloseButton.Text = "X"
+CloseButton.TextColor3 = Color3.fromRGB(255, 100, 100) -- Красный крестик
+CloseButton.TextSize = 16
+CloseButton.Font = Enum.Font.SourceSansBold
+CloseButton.Parent = MainFrame
+
+-- Скругляем углы у кнопки закрытия
+local ButtonCorner = Instance.new("UICorner")
+ButtonCorner.CornerRadius = UDim.new(0, 6)
+ButtonCorner.Parent = CloseButton
+
+-- Логика: закрытие GUI при нажатии на крестик
+CloseButton.MouseButton1Click:Connect(function()
+    ScreenGui:Destroy()
+end)
+
+print("GUI успешно загружен!")
